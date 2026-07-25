@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Inkwell{% endblock %} — Where Stories Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/main.css">
+{% block head %}{% endblock %}
+</head>
+<body>
+<div class="grain-overlay"></div>
+
+<nav class="navbar">
+  <a href="/" class="nav-logo">
+    <span class="logo-ink">✦</span> Inkwell
+  </a>
+  <div class="nav-links">
+    <a href="/explore/story" class="nav-link">Stories</a>
+    <a href="/explore/poem" class="nav-link">Poems</a>
+    <a href="/explore/song" class="nav-link">Songs</a>
+  </div>
+  <div class="nav-actions">
+    <button class="search-btn" onclick="openSearch()">⌕</button>
+    {% if user %}
+    <a href="/write" class="btn-write">+ Write</a>
+    <div class="user-menu">
+      <button class="user-avatar-btn" onclick="toggleUserMenu()">{{ user.username[0].upper() }}</button>
+      <div class="user-dropdown" id="userDropdown">
+        <a href="/dashboard">My Dashboard</a>
+        <a href="/profile/{{ user.username }}">My Profile</a>
+        <a href="/logout">Logout</a>
+      </div>
+    </div>
+    {% else %}
+    <a href="/login" class="btn-login">Sign In</a>
+    <a href="/register" class="btn-register">Join Free</a>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search stories, poems, songs..." oninput="doSearch(this.value)">
+    <button onclick="closeSearch()">✕</button>
+  </div>
+  <div class="search-results" id="searchResults"></div>
+</div>
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo-ink">✦</span> Inkwell
+      <p>A space where words find their readers.</p>
+    </div>
+    <div class="footer-links">
+      <div><strong>Explore</strong>
+        <a href="/explore/story">Stories</a>
+        <a href="/explore/poem">Poems</a>
+        <a href="/explore/song">Songs</a>
+      </div>
+      <div><strong>Create</strong>
+        <a href="/write">Start Writing</a>
+        <a href="/register">Join Inkwell</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2024 Inkwell. Made for storytellers.</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="/static/js/main.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

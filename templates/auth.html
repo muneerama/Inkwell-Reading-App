@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Sign In · Inkwell{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-mark"><span style="color:var(--amber)">✦</span> Inkwell</div>
+      <p style="font-family:var(--mono);font-size:.78rem;color:var(--mist);margin-top:.4rem">Your creative writing home</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" data-tab="register" onclick="switchTab('register')">Join Free</button>
+    </div>
+
+    <div class="auth-panel active" data-tab="login">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" id="loginUser" class="form-input" placeholder="your_username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="loginPass" class="form-input" placeholder="••••••••">
+      </div>
+      <p class="auth-error" id="loginErr"></p>
+      <button class="auth-submit" onclick="doLogin(event)">Sign In</button>
+    </div>
+
+    <div class="auth-panel" data-tab="register">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" id="regUser" class="form-input" placeholder="choose_a_username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="regEmail" class="form-input" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="regPass" class="form-input" placeholder="min. 6 characters">
+      </div>
+      <p class="auth-error" id="regErr"></p>
+      <button class="auth-submit" onclick="doRegister(event)">Create Account</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

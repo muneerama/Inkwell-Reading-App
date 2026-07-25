@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Inkwell{% endblock %}
+{% block content %}
+<div class="dash-wrap">
+  <div class="dash-header">
+    <h1>Welcome back, <em>{{ user.username }}</em></h1>
+    <p style="font-family:var(--mono);font-size:.78rem;color:var(--mist);margin-top:.3rem">Your creative space</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="dash-stats">
+    <div class="stat-card">
+      <div class="stat-num">{{ works|length }}</div>
+      <div class="stat-label">Works</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">{{ works|selectattr('status','eq','published')|list|length }}</div>
+      <div class="stat-label">Published</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">{{ works|sum(attribute='views') }}</div>
+      <div class="stat-label">Total Views</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">{{ favs|length }}</div>
+      <div class="stat-label">Favorites</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">{{ lib|length }}</div>
+      <div class="stat-label">In Library</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">{{ series_list|length }}</div>
+      <div class="stat-label">Series</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="dash-tabs">
+    <button class="dash-tab active" data-dash="works" onclick="switchDashTab('works')">My Works</button>
+    <button class="dash-tab" data-dash="drafts" onclick="switchDashTab('drafts')">Drafts</button>
+    <button class="dash-tab" data-dash="series" onclick="switchDashTab('series')">Series</button>
+    <button class="dash-tab" data-dash="favorites" onclick="switchDashTab('favorites')">Favorites</button>
+    <button class="dash-tab" data-dash="library" onclick="switchDashTab('library')">Library</button>
+  </div>
+
+  <!-- MY WORKS -->
+  <div class="dash-panel active" data-dash="works">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+      <span style="font-family:var(--mono);font-size:.75rem;color:var(--mist)">{{ works|selectattr('status','eq','published')|list|length }} published</span>
+      <a href="/write" class="btn-write" style="text-decoration:none">+ New Work</a>
+    </div>
+    {% set pub_works = works|selectattr('status','eq','published')|list %}
+    {% if pub_works %}
+    <div class="works-list">
+      {% for w in pub_works %}
+      <div class="work-list-item">
+        <div class="work-list-cover">
+          {% if w.cover %}<img src="{{ w.cover }}" alt="{{ w.title }}">{% else %}
+          <span>{% if w.category=='story' %}📖{% elif w.category=='poem' %}🌿{% else %}🎵{% endif %}</span>{% endif %}
+        </div>
+        <div class="work-list-info">
+          <div class="work-list-title">{{ w.title }}</div>
+          <div class="work-list-meta">{{ w.category }} · {{ w.subcategory or '—' }} · {{ w.views }} views · {{ w.updated.strftime('%b %d, %Y') }}</div>
+        </div>
+        <span class="work-list-status status-{{ w.status }}">{{ w.status }}</span>
+        <div class="work-list-actions">
+          <a href="/work/{{ w.id }}" class="icon-btn" title="View">👁</a>
+          <a href="/edit/{{ w.id }}" class="icon-btn" title="Edit">✏️</a>
+          <button class="icon-btn danger" onclick="deleteWork({{ w.id }})" title="Delete">🗑</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="empty-state-icon">📜</div><h3>No published works yet</h3><p>Start writing and publish your first piece!</p><br><a href="/write" class="btn-primary">Start Writing</a></div>
+    {% endif %}
+  </div>
+
+  <!-- DRAFTS -->
+  <div class="dash-panel" data-dash="drafts">
+    {% set draft_works = works|selectattr('status','eq','draft')|list %}
+    {% if draft_works %}
+    <div class="works-list">
+      {% for w in draft_works %}
+      <div class="work-list-item">
+        <div class="work-list-cover">
+          {% if w.cover %}<img src="{{ w.cover }}" alt="{{ w.title }}">{% else %}
+          <span>{% if w.category=='story' %}📖{% elif w.category=='poem' %}🌿{% else %}🎵{% endif %}</span>{% endif %}
+        </div>
+        <div class="work-list-info">
+          <div class="work-list-title">{{ w.title }}</div>
+          <div class="work-list-meta">{{ w.category }} · Last edited {{ w.updated.strftime('%b %d, %Y') }}</div>
+        </div>
+        <span class="work-list-status status-draft">draft</span>
+        <div class="work-list-actions">
+          <a href="/edit/{{ w.id }}" class="icon-btn" title="Continue editing">✏️</a>
+          <button class="icon-btn danger" onclick="deleteWork({{ w.id }})" title="Delete">🗑</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="empty-state-icon">📝</div><h3>No drafts</h3><p>Your saved drafts appear here.</p></div>
+    {% endif %}
+  </div>
+
+  <!-- SERIES -->
+  <div class="dash-panel" data-dash="series">
+    {% if series_list %}
+    <div class="works-list">
+      {% for s in series_list %}
+      <div class="work-list-item">
+        <div class="work-list-cover"><span>📚</span></div>
+        <div class="work-list-info">
+          <div class="work-list-title">{{ s.title }}</div>
+          <div class="work-list-meta">{{ s.category }} · {{ s.parts|length }} parts · Created {{ s.created.strftime('%b %d, %Y') }}</div>
+          {% if s.description %}<div style="font-size:.8rem;opacity:.55;margin-top:.2rem">{{ s.description[:80] }}...</div>{% endif %}
+        </div>
+        <a href="/write" class="icon-btn" title="Add part">+</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="empty-state-icon">📚</div><h3>No series yet</h3><p>Create a series when writing to link parts together.</p><br><a href="/write" class="btn-primary">Start a Series</a></div>
+    {% endif %}
+  </div>
+
+  <!-- FAVORITES -->
+  <div class="dash-panel" data-dash="favorites">
+    {% if favs %}
+    <div class="works-list">
+      {% for f in favs %}
+      {% set w = f.work %}
+      <div class="work-list-item">
+        <div class="work-list-cover">
+          {% if w.cover %}<img src="{{ w.cover }}" alt="{{ w.title }}">{% else %}
+          <span>{% if w.category=='story' %}📖{% elif w.category=='poem' %}🌿{% else %}🎵{% endif %}</span>{% endif %}
+        </div>
+        <div class="work-list-info">
+          <div class="work-list-title">{{ w.title }}</div>
+          <div class="work-list-meta">by {{ w.author.username }} · {{ w.category }}</div>
+        </div>
+        <a href="/work/{{ w.id }}" class="icon-btn" title="Read">👁</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="empty-state-icon">♡</div><h3>No favorites yet</h3><p>Heart a work while reading to save it here.</p><br><a href="/explore/story" class="btn-primary">Explore Works</a></div>
+    {% endif %}
+  </div>
+
+  <!-- LIBRARY -->
+  <div class="dash-panel" data-dash="library">
+    {% if lib %}
+    <div class="works-list">
+      {% for l in lib %}
+      {% set w = l.work %}
+      <div class="work-list-item">
+        <div class="work-list-cover">
+          {% if w.cover %}<img src="{{ w.cover }}" alt="{{ w.title }}">{% else %}
+          <span>{% if w.category=='story' %}📖{% elif w.category=='poem' %}🌿{% else %}🎵{% endif %}</span>{% endif %}
+        </div>
+        <div class="work-list-info">
+          <div class="work-list-title">{{ w.title }}</div>
+          <div class="work-list-meta">by {{ w.author.username }} · Added {{ l.added.strftime('%b %d, %Y') }}</div>
+        </div>
+        <a href="/work/{{ w.id }}" class="icon-btn" title="Read">📖</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="empty-state-icon">📚</div><h3>Library is empty</h3><p>Add works to your library to read later.</p><br><a href="/explore/story" class="btn-primary">Browse Stories</a></div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

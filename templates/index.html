@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Inkwell — Where Stories Live{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">✦ A Creative Writing Platform</div>
+    <h1>Where words find<br><em>their readers.</em></h1>
+    <p class="hero-sub">Write stories, poems, and song lyrics. Share your voice. Discover worlds in words.</p>
+    <div class="hero-cta">
+      {% if user %}
+      <a href="/write" class="btn-primary">Start Writing</a>
+      <a href="/explore/story" class="btn-secondary">Explore Works</a>
+      {% else %}
+      <a href="/register" class="btn-primary">Join Inkwell Free</a>
+      <a href="/explore/story" class="btn-secondary">Browse Stories</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="home-section">
+  <div class="two-col">
+    <div>
+      <div class="section-header">
+        <span class="section-title">Recently Published</span>
+        <a href="/explore/story" class="section-link">See all →</a>
+      </div>
+      {% if recent %}
+      <div class="works-grid">
+        {% for w in recent %}
+        <a href="/work/{{ w.id }}" class="work-card">
+          <div class="work-card-cover">
+            {% if w.cover %}
+            <img src="{{ w.cover }}" alt="{{ w.title }}">
+            {% else %}
+            <span class="work-card-cover-placeholder">
+              {% if w.category == 'story' %}📖{% elif w.category == 'poem' %}🌿{% else %}🎵{% endif %}
+            </span>
+            {% endif %}
+            <span class="work-card-cat cat-{{ w.category }}">{{ w.category }}</span>
+          </div>
+          <div class="work-card-body">
+            <div class="work-card-title">{{ w.title }}</div>
+            <div class="work-card-author">by {{ w.author.username }}{% if w.subcategory %} · {{ w.subcategory }}{% endif %}</div>
+            {% if w.summary %}
+            <div class="work-card-summary">{{ w.summary }}</div>
+            {% endif %}
+            <div class="work-card-footer">
+              <span class="work-card-views">{{ w.views }} views</span>
+              <span style="font-family:var(--mono);font-size:.7rem;color:var(--mist)">{{ w.created.strftime('%b %d') }}</span>
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">📜</div>
+        <h3>No stories yet</h3>
+        <p>Be the first to publish!</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div>
+      <div class="section-header">
+        <span class="section-title">Trending</span>
+      </div>
+      <div class="trending-list">
+        {% for w in trending %}
+        <a href="/work/{{ w.id }}" class="trending-item">
+          <span class="trending-num">{{ loop.index }}</span>
+          <div class="trending-info">
+            <div class="trending-title">{{ w.title }}</div>
+            <div class="trending-meta">{{ w.author.username }} · {{ w.views }} views · <span class="cat-{{ w.category }}" style="font-size:.65rem">{{ w.category }}</span></div>
+          </div>
+        </a>
+        {% endfor %}
+        {% if not trending %}
+        <div class="empty-state" style="padding:2rem">
+          <div class="empty-state-icon">🔥</div>
+          <h3>Trending soon!</h3>
+        </div>
+        {% endif %}
+      </div>
+
+      <div style="margin-top:3rem">
+        <div class="section-header"><span class="section-title">Browse By Section</span></div>
+        <div style="display:flex;flex-direction:column;gap:.75rem">
+          <a href="/explore/story" style="display:flex;align-items:center;gap:1rem;padding:1.25rem;background:rgba(124,75,150,.07);border-radius:var(--radius-lg);text-decoration:none;color:var(--ink);border:1.5px solid rgba(124,75,150,.15);transition:var(--trans)" onmouseover="this.style.background='rgba(124,75,150,.15)'" onmouseout="this.style.background='rgba(124,75,150,.07)'">
+            <span style="font-size:1.8rem">📖</span>
+            <div><strong style="font-family:var(--sans)">Stories</strong><br><span style="font-size:.8rem;opacity:.6">Short stories, novels, fan fiction & more</span></div>
+          </a>
+          <a href="/explore/poem" style="display:flex;align-items:center;gap:1rem;padding:1.25rem;background:rgba(45,122,107,.07);border-radius:var(--radius-lg);text-decoration:none;color:var(--ink);border:1.5px solid rgba(45,122,107,.15);transition:var(--trans)" onmouseover="this.style.background='rgba(45,122,107,.15)'" onmouseout="this.style.background='rgba(45,122,107,.07)'">
+            <span style="font-size:1.8rem">🌿</span>
+            <div><strong style="font-family:var(--sans)">Poems</strong><br><span style="font-size:.8rem;opacity:.6">Haiku, sonnets, free verse & more</span></div>
+          </a>
+          <a href="/explore/song" style="display:flex;align-items:center;gap:1rem;padding:1.25rem;background:rgba(181,69,26,.07);border-radius:var(--radius-lg);text-decoration:none;color:var(--ink);border:1.5px solid rgba(181,69,26,.15);transition:var(--trans)" onmouseover="this.style.background='rgba(181,69,26,.15)'" onmouseout="this.style.background='rgba(181,69,26,.07)'">
+            <span style="font-size:1.8rem">🎵</span>
+            <div><strong style="font-family:var(--sans)">Songs</strong><br><span style="font-size:.8rem;opacity:.6">Lyrics across all genres</span></div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

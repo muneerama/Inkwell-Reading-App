@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ work.title }} · Inkwell{% endblock %}
+{% block content %}
+<div class="work-view-wrap">
+
+  {% if work.cover %}
+  <img src="{{ work.cover }}" alt="{{ work.title }}" class="work-view-cover">
+  {% endif %}
+
+  <div class="work-view-meta">
+    <span class="work-view-cat cat-{{ work.category }}">{{ work.subcategory or work.category }}</span>
+    {% if work.series %}
+    <span style="font-family:var(--mono);font-size:.73rem;color:var(--mist)">📚 {{ work.series.title }} · Part {{ work.part_number }}</span>
+    {% endif %}
+    {% if work.status == 'draft' %}
+    <span style="font-family:var(--mono);font-size:.72rem;background:rgba(122,140,158,.2);color:var(--mist);padding:.2rem .6rem;border-radius:20px">Draft — not published</span>
+    {% endif %}
+  </div>
+
+  <h1 class="work-view-title">{{ work.title }}</h1>
+
+  <div class="work-view-author">
+    <span>by</span>
+    <a href="/profile/{{ work.author.username }}">{{ work.author.username }}</a>
+    <span>·</span>
+    <span>{{ work.created.strftime('%B %d, %Y') }}</span>
+    <span>·</span>
+    <span>{{ work.views }} views</span>
+    {% if user and user.id == work.author_id %}
+    <span>·</span>
+    <a href="/edit/{{ work.id }}" style="color:var(--amber)">Edit</a>
+    {% endif %}
+  </div>
+
+  {% if work.summary %}
+  <div class="work-view-summary">{{ work.summary }}</div>
+  {% endif %}
+
+  <!-- SERIES PARTS -->
+  {% if series_parts %}
+  <div class="series-parts">
+    <h3>📚 {{ work.series.title }}</h3>
+    {% for part in series_parts %}
+    <a href="/work/{{ part.id }}" class="series-part-link {% if part.id == work.id %}part-current{% endif %}">
+      <span class="part-num">Part {{ part.part_number }}</span>
+      <span>{{ part.title }}</span>
+      {% if part.id == work.id %}<span style="font-family:var(--mono);font-size:.68rem;color:var(--amber);margin-left:auto">← You're here</span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- CONTENT -->
+  <div class="work-view-content {% if work.category == 'song' %}song-content{% endif %}">
+    {{ work.content|safe }}
+  </div>
+
+  <!-- TAGS -->
+  {% if work.tags %}
+  <div class="tags">
+    {% for tag in work.tags.split(',') %}
+    {% if tag.strip() %}
+    <span class="tag"># {{ tag.strip() }}</span>
+    {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ACTIONS -->
+  {% if user %}
+  <div class="work-actions">
+    <button class="action-btn {% if is_fav %}active{% endif %}" id="favBtn"
+      onclick="toggleFavorite({{ work.id }})">
+      {% if is_fav %}♥ Favorited{% else %}♡ Favorite{% endif %}
+    </button>
+    <button class="action-btn {% if in_lib %}active{% endif %}" id="libBtn"
+      onclick="toggleLibrary({{ work.id }})">
+      {% if in_lib %}📚 In Library{% else %}📖 Add to Library{% endif %}
+    </button>
+    {% if user.id == work.author_id %}
+    <a href="/edit/{{ work.id }}" class="action-btn" style="text-decoration:none">✏️ Edit</a>
+    <button class="action-btn" onclick="deleteWork({{ work.id }})" style="color:#e55;border-color:#fdd">🗑 Delete</button>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="work-actions">
+    <a href="/login" class="action-btn" style="text-decoration:none">♡ Favorite</a>
+    <a href="/login" class="action-btn" style="text-decoration:none">📖 Add to Library</a>
+  </div>
+  {% endif %}
+
+  <!-- AUTHOR BOX -->
+  <div style="background:var(--cream);border-radius:var(--radius-lg);padding:1.5rem;display:flex;gap:1rem;align-items:center;margin-top:1rem">
+    <div style="width:50px;height:50px;border-radius:50%;background:var(--amber);color:white;display:flex;align-items:center;justify-content:center;font-family:var(--sans);font-size:1.2rem;font-weight:700;flex-shrink:0">{{ work.author.username[0].upper() }}</div>
+    <div>
+      <div style="font-family:var(--sans);font-weight:700;margin-bottom:.2rem">{{ work.author.username }}</div>
+      {% if work.author.bio %}
+      <div style="font-size:.85rem;opacity:.65">{{ work.author.bio }}</div>
+      {% endif %}
+      <a href="/profile/{{ work.author.username }}" style="font-family:var(--mono);font-size:.72rem;color:var(--amber);text-decoration:none">View all works →</a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

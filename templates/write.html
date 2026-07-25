@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}{% if work %}Edit{% else %}Write{% endif %} · Inkwell{% endblock %}
+{% block content %}
+<div class="write-wrap">
+  <div class="write-header">
+    <h1>{% if work %}Edit Work{% else %}New Work{% endif %}</h1>
+    <p style="font-family:var(--mono);font-size:.78rem;color:var(--mist);margin-top:.3rem">Your drafts are private. Publish when ready.</p>
+  </div>
+
+  <input type="hidden" id="workId" value="{{ work.id if work else '' }}">
+
+  <div class="write-form">
+    <!-- BASICS -->
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Category *</label>
+        <select class="form-select" id="categorySelect" onchange="updateSubcategory()">
+          <option value="story" {% if work and work.category=='story' %}selected{% endif %}>📖 Story</option>
+          <option value="poem" {% if work and work.category=='poem' %}selected{% endif %}>🌿 Poem</option>
+          <option value="song" {% if work and work.category=='song' %}selected{% endif %}>🎵 Song (Lyrics)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Sub-type</label>
+        <select class="form-select" id="subcategorySelect">
+          <option value="">Select type...</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Title *</label>
+      <input type="text" class="form-input" id="titleInput" placeholder="Give your work a title..." value="{{ work.title if work else '' }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Summary / Blurb</label>
+      <textarea class="form-textarea" id="summaryInput" placeholder="A short description to hook readers...">{{ work.summary if work else '' }}</textarea>
+    </div>
+
+    <!-- SERIES -->
+    <div class="series-box">
+      <h3>📚 Series (Optional)</h3>
+      <p style="font-size:.82rem;opacity:.65;margin-bottom:1rem">Group related works into a series for readers to follow.</p>
+      <div class="form-row" style="align-items:end">
+        <div class="form-group">
+          <label class="form-label">Series</label>
+          <select class="form-select" id="seriesSelect" onchange="toggleSeriesPartGroup()">
+            <option value="">— Standalone work —</option>
+            {% for s in series_list %}
+            <option value="{{ s.id }}" {% if work and work.series_id == s.id %}selected{% endif %}>{{ s.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <button type="button" class="btn-secondary" style="padding:.65rem 1rem;font-size:.82rem" onclick="openSeriesModal()">+ New Series</button>
+        </div>
+      </div>
+      <div class="form-group" id="partGroup" style="display:{% if work and work.series_id %}flex{% else %}none{% endif %};margin-top:.75rem">
+        <label class="form-label">Part Number</label>
+        <input type="number" class="form-input" id="partNumber" min="1" value="{{ work.part_number if work else 1 }}" style="max-width:120px">
+      </div>
+    </div>
+
+    <!-- COVER IMAGE -->
+    <div class="form-group">
+      <label class="form-label">Cover Image</label>
+      <div class="cover-upload" onclick="document.getElementById('coverInput').click()">
+        <input type="file" id="coverInput" accept="image/*" style="display:none" onchange="previewCover(this)">
+        {% if work and work.cover %}
+        <img id="coverPreview" src="{{ work.cover }}" alt="cover" style="max-height:200px;border-radius:6px">
+        <p id="coverPlaceholder" class="cover-upload-text" style="display:none">🖼 Click to change cover image</p>
+        {% else %}
+        <img id="coverPreview" style="display:none;max-height:200px;border-radius:6px">
+        <p id="coverPlaceholder" class="cover-upload-text">🖼 Click to upload a cover image<br><small style="opacity:.6">JPG, PNG, WebP recommended</small></p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- RICH EDITOR -->
+    <div class="form-group">
+      <label class="form-label">Content *</label>
+      <div id="songHint" style="display:none;background:rgba(181,69,26,.08);border-radius:var(--radius);padding:.75rem 1rem;font-family:var(--mono);font-size:.75rem;color:var(--song);margin-bottom:.5rem">
+        🎵 For songs, write lyrics only. Use blank lines to separate verses/chorus. Label sections like [Verse 1], [Chorus].
+      </div>
+      <div class="editor-wrap">
+        <div class="editor-toolbar">
+          <button class="toolbar-btn" onclick="bold()" title="Bold"><b>B</b></button>
+          <button class="toolbar-btn" onclick="italic()" title="Italic"><i>I</i></button>
+          <button class="toolbar-btn" onclick="underline()" title="Underline"><u>U</u></button>
+          <button class="toolbar-btn" onclick="strikethrough()" title="Strikethrough"><s>S</s></button>
+          <div class="toolbar-sep"></div>
+          <button class="toolbar-btn" onclick="heading('h2')" title="Heading">H2</button>
+          <button class="toolbar-btn" onclick="heading('h3')" title="Subheading">H3</button>
+          <button class="toolbar-btn" onclick="heading('p')" title="Paragraph">P</button>
+          <div class="toolbar-sep"></div>
+          <button class="toolbar-btn" onclick="alignText('Left')" title="Align left">⬅</button>
+          <button class="toolbar-btn" onclick="alignText('Center')" title="Center">≡</button>
+          <button class="toolbar-btn" onclick="alignText('Right')" title="Align right">➡</button>
+          <div class="toolbar-sep"></div>
+          <button class="toolbar-btn" onclick="insertQuote()" title="Blockquote">❝</button>
+          <button class="toolbar-btn" onclick="insertHR()" title="Divider">─</button>
+          <button class="toolbar-btn" onclick="insertImageInEditor()" title="Insert image">🖼</button>
+          <div class="toolbar-sep"></div>
+          <button class="toolbar-btn" onclick="undo()" title="Undo">↩</button>
+          <button class="toolbar-btn" onclick="redo()" title="Redo">↪</button>
+        </div>
+        <div class="editor-body" id="editor" contenteditable="true"
+          data-placeholder="Begin your story, poem, or lyrics here...">{% if work %}{{ work.content|safe }}{% endif %}</div>
+      </div>
+    </div>
+
+    <!-- TAGS -->
+    <div class="form-group">
+      <label class="form-label">Tags <span style="opacity:.5">(comma-separated)</span></label>
+      <input type="text" class="form-input" id="tagsInput" placeholder="romance, magic, adventure..." value="{{ work.tags if work else '' }}">
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="write-actions">
+      <a href="/dashboard" class="btn-draft" style="text-decoration:none;display:inline-flex;align-items:center">← Dashboard</a>
+      <button class="btn-draft" onclick="saveWork('draft')">Save Draft</button>
+      <button class="btn-publish" onclick="saveWork('published')">Publish ✦</button>
+    </div>
+  </div>
+</div>
+
+<!-- SERIES MODAL -->
+<div class="modal-overlay" id="seriesModal">
+  <div class="modal">
+    <h2>Create New Series</h2>
+    <div class="form-group" style="margin-bottom:1rem">
+      <label class="form-label">Series Title *</label>
+      <input type="text" class="form-input" id="seriesTitle" placeholder="The name of your series...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-textarea" id="seriesDesc" placeholder="What's this series about?"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-draft" onclick="closeSeriesModal()">Cancel</button>
+      <button class="btn-publish" onclick="createSeries()">Create Series</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+function previewCover(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('coverPreview').src = e.target.result;
+    document.getElementById('coverPreview').style.display = 'block';
+    document.getElementById('coverPlaceholder').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+// Init subcategory on load
+document.addEventListener('DOMContentLoaded', () => {
+  updateSubcategory();
+  {% if work %}
+  // Restore subcategory
+  const subSel = document.getElementById('subcategorySelect');
+  if (subSel) {
+    const saved = "{{ work.subcategory }}";
+    for (const opt of subSel.options) { if (opt.value === saved) { opt.selected = true; break; } }
+  }
+  {% endif %}
+  toggleSeriesPartGroup();
+});
+</script>
+{% endblock %}

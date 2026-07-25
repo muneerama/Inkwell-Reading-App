@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ author.username }} · Inkwell{% endblock %}
+{% block content %}
+<div class="profile-wrap">
+  <div class="profile-header">
+    <div class="profile-avatar">{{ author.username[0].upper() }}</div>
+    <h1 class="profile-name">{{ author.username }}</h1>
+    {% if author.bio %}
+    <p class="profile-bio">{{ author.bio }}</p>
+    {% endif %}
+    <p class="profile-joined">Member since {{ author.joined.strftime('%B %Y') }}</p>
+    <div style="display:flex;justify-content:center;gap:2rem;margin-top:1.5rem">
+      <div style="text-align:center">
+        <div style="font-family:var(--sans);font-size:1.5rem;font-weight:800;color:var(--amber)">{{ works|length }}</div>
+        <div style="font-family:var(--mono);font-size:.7rem;color:var(--mist)">Works</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-family:var(--sans);font-size:1.5rem;font-weight:800;color:var(--amber)">{{ works|sum(attribute='views') }}</div>
+        <div style="font-family:var(--mono);font-size:.7rem;color:var(--mist)">Total Reads</div>
+      </div>
+    </div>
+  </div>
+
+  {% if works %}
+  <div class="section-header">
+    <span class="section-title">Published Works</span>
+  </div>
+
+  <!-- Category filter buttons -->
+  <div class="filters" style="margin-bottom:2rem" id="catFilter">
+    <button class="filter-btn active" onclick="filterWorks('all', this)">All</button>
+    {% if works|selectattr('category','eq','story')|list %}
+    <button class="filter-btn" onclick="filterWorks('story', this)">📖 Stories</button>
+    {% endif %}
+    {% if works|selectattr('category','eq','poem')|list %}
+    <button class="filter-btn" onclick="filterWorks('poem', this)">🌿 Poems</button>
+    {% endif %}
+    {% if works|selectattr('category','eq','song')|list %}
+    <button class="filter-btn" onclick="filterWorks('song', this)">🎵 Songs</button>
+    {% endif %}
+  </div>
+
+  <div class="works-grid" id="worksGrid">
+    {% for w in works %}
+    <a href="/work/{{ w.id }}" class="work-card" data-cat="{{ w.category }}">
+      <div class="work-card-cover">
+        {% if w.cover %}<img src="{{ w.cover }}" alt="{{ w.title }}">
+        {% else %}<span class="work-card-cover-placeholder">{% if w.category=='story' %}📖{% elif w.category=='poem' %}🌿{% else %}🎵{% endif %}</span>{% endif %}
+        <span class="work-card-cat cat-{{ w.category }}">{{ w.subcategory or w.category }}</span>
+      </div>
+      <div class="work-card-body">
+        <div class="work-card-title">{{ w.title }}</div>
+        {% if w.summary %}<div class="work-card-summary">{{ w.summary }}</div>{% endif %}
+        <div class="work-card-footer">
+          <span class="work-card-views">👁 {{ w.views }}</span>
+          <span style="font-family:var(--mono);font-size:.68rem;color:var(--mist)">{{ w.created.strftime('%b %Y') }}</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">📜</div>
+    <h3>No published works yet</h3>
+    <p>{{ author.username }} hasn't published anything yet.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+function filterWorks(cat, btn) {
+  document.querySelectorAll('#catFilter .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#worksGrid .work-card').forEach(card => {
+    card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

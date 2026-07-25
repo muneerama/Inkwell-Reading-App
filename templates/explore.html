@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ category|title }}s · Inkwell{% endblock %}
+{% block content %}
+
+{% set icons = {'story': '📖', 'poem': '🌿', 'song': '🎵'} %}
+{% set colors = {'story': 'var(--story)', 'poem': 'var(--poem)', 'song': 'var(--song)'} %}
+{% set descs = {'story': 'Dive into fiction, fan fiction, and literary worlds.', 'poem': 'From haiku to epic — explore the art of verse.', 'song': 'Lyrics that move you, across every genre.'} %}
+
+<div class="cat-band cat-band-{{ category }}">
+  <div class="explore-wrap" style="padding:0;max-width:none;width:100%;display:flex;align-items:center;gap:2rem">
+    <span class="cat-band-icon">{{ icons.get(category, '📜') }}</span>
+    <div>
+      <h1>{{ category|title }}s</h1>
+      <p>{{ descs.get(category, '') }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="explore-wrap">
+  <div class="filters" style="margin-bottom:1rem">
+    <a href="/explore/story" class="filter-btn {% if category=='story' %}active{% endif %}">📖 Stories</a>
+    <a href="/explore/poem" class="filter-btn {% if category=='poem' %}active{% endif %}">🌿 Poems</a>
+    <a href="/explore/song" class="filter-btn {% if category=='song' %}active{% endif %}">🎵 Songs</a>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:2rem">
+    <div class="filters">
+      <span style="font-family:var(--mono);font-size:.72rem;color:var(--mist);align-self:center;margin-right:.25rem">Type:</span>
+      <a href="/explore/{{ category }}" class="filter-btn {% if not sub %}active{% endif %}">All</a>
+      {% for s in subs %}
+      <a href="/explore/{{ category }}?sub={{ s }}&sort={{ sort }}" class="filter-btn {% if sub == s %}active{% endif %}">{{ s }}</a>
+      {% endfor %}
+    </div>
+    <div class="filters">
+      <span style="font-family:var(--mono);font-size:.72rem;color:var(--mist);align-self:center;margin-right:.25rem">Sort:</span>
+      <a href="/explore/{{ category }}?sub={{ sub }}&sort=new" class="filter-btn {% if sort=='new' %}active{% endif %}">Newest</a>
+      <a href="/explore/{{ category }}?sub={{ sub }}&sort=popular" class="filter-btn {% if sort=='popular' %}active{% endif %}">Popular</a>
+    </div>
+  </div>
+
+  {% if works.items %}
+  <div class="explore-grid">
+    {% for w in works.items %}
+    <a href="/work/{{ w.id }}" class="work-card">
+      <div class="work-card-cover">
+        {% if w.cover %}
+        <img src="{{ w.cover }}" alt="{{ w.title }}">
+        {% else %}
+        <span class="work-card-cover-placeholder">{{ icons.get(w.category, '📜') }}</span>
+        {% endif %}
+        {% if w.series_id %}
+        <span style="position:absolute;bottom:.6rem;right:.6rem;background:rgba(0,0,0,.6);color:white;font-family:var(--mono);font-size:.62rem;padding:.2rem .5rem;border-radius:20px">Part {{ w.part_number }}</span>
+        {% endif %}
+        <span class="work-card-cat cat-{{ w.category }}">{{ w.subcategory or w.category }}</span>
+      </div>
+      <div class="work-card-body">
+        <div class="work-card-title">{{ w.title }}</div>
+        <div class="work-card-author">by {{ w.author.username }}</div>
+        {% if w.summary %}
+        <div class="work-card-summary">{{ w.summary }}</div>
+        {% endif %}
+        <div class="work-card-footer">
+          <span class="work-card-views">👁 {{ w.views }}</span>
+          <span style="font-family:var(--mono);font-size:.68rem;color:var(--mist)">{{ w.created.strftime('%b %d, %Y') }}</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="pagination">
+    {% if works.has_prev %}
+    <a href="/explore/{{ category }}?sub={{ sub }}&sort={{ sort }}&page={{ works.prev_num }}" class="page-btn">‹</a>
+    {% endif %}
+    {% for p in works.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+      {% if p %}
+      <a href="/explore/{{ category }}?sub={{ sub }}&sort={{ sort }}&page={{ p }}" class="page-btn {% if p == works.page %}active{% endif %}">{{ p }}</a>
+      {% else %}
+      <span class="page-btn" style="border:none;cursor:default">…</span>
+      {% endif %}
+    {% endfor %}
+    {% if works.has_next %}
+    <a href="/explore/{{ category }}?sub={{ sub }}&sort={{ sort }}&page={{ works.next_num }}" class="page-btn">›</a>
+    {% endif %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">{{ icons.get(category, '📜') }}</div>
+    <h3>No {{ category }}s yet{% if sub %} in "{{ sub }}"{% endif %}</h3>
+    <p>Be the first to publish!</p>
+    <br>
+    {% if user %}
+    <a href="/write" class="btn-primary">Start Writing</a>
+    {% else %}
+    <a href="/register" class="btn-primary">Join & Write</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
